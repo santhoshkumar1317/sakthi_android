@@ -133,36 +133,6 @@ const CATEGORIES = [
       { id: 'diarrhea', label: 'Diarrhea', emoji: '🚽' },
     ],
   },
-  {
-    id: 'weight',
-    title: 'BODY WEIGHT',
-    subtitle: 'Daily tracking (kg)',
-    color: '#FF6B6B',
-    isMulti: false,
-    options: [
-      { id: '50-55', label: '50-55', emoji: '⚖️' },
-      { id: '56-60', label: '56-60', emoji: '⚖️' },
-      { id: '61-65', label: '61-65', emoji: '⚖️' },
-      { id: '66-70', label: '66-70', emoji: '⚖️' },
-      { id: '71-75', label: '71-75', emoji: '⚖️' },
-      { id: '76-80', label: '76-80', emoji: '⚖️' },
-      { id: '80+', label: '80+', emoji: '⚖️' },
-    ],
-  },
-  {
-    id: 'water',
-    title: 'WATER INTAKE',
-    subtitle: 'Hydration (Glasses)',
-    color: '#4FAAFF',
-    isMulti: false,
-    options: [
-      { id: '1-2', label: '1-2', emoji: '🥛' },
-      { id: '3-4', label: '3-4', emoji: '🥛' },
-      { id: '5-6', label: '5-6', emoji: '🥛' },
-      { id: '7-8', label: '7-8', emoji: '🥛' },
-      { id: '8+', label: '8+', emoji: '🥤' },
-    ],
-  },
 ];
 
 // ─────────────────────────────────────────
@@ -991,7 +961,7 @@ const styles = StyleSheet.create({
 
   // Cards
   scrollContent: {
-    paddingBottom: 150,
+    paddingBottom: ms(20),
   },
   cardsContainer: {
     paddingHorizontal: ms(20),
@@ -1071,8 +1041,6 @@ const styles = StyleSheet.create({
 
   // Footer
   footer: {
-    position: 'absolute',
-    bottom: 0,
     width: '100%',
     paddingHorizontal: ms(20),
     paddingVertical: ms(16),

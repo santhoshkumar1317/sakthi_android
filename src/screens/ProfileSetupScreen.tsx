@@ -173,7 +173,7 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
 
   const totalSteps = 5;
 
-  const validateStep = (currentStep: number) => {
+  const validateStep = (currentStep: number, showAlert = false) => {
     const newErrors: Record<string, string> = {};
     let isValid = true;
 
@@ -225,13 +225,17 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
     }
 
     setErrors(newErrors);
+    if (!isValid && showAlert) {
+      const firstError = Object.values(newErrors)[0];
+      Alert.alert('Incomplete Form', firstError);
+    }
     return isValid;
   };
 
   const navigateStep = (newStep: number) => {
     if (newStep < 1 || newStep > totalSteps) return;
 
-    if (newStep > step && !validateStep(step)) return;
+    if (newStep > step && !validateStep(step, true)) return;
 
     // Animate transition
     Animated.timing(slideAnim, {
@@ -253,27 +257,35 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
     try {
       setLoading(true);
 
-      if (!validateStep(1) || !validateStep(2) || !validateStep(3) || !validateStep(4)) {
+      if (!validateStep(1, true) || !validateStep(2, true) || !validateStep(3, true) || !validateStep(4, true)) {
         setLoading(false);
         return;
       }
 
       const newErrors: Record<string, string> = {};
-      if (partnerPhone) {
+      if (partnerName || partnerPhone) {
+        if (!partnerName) {
+          Alert.alert('Validation Error', 'Partner name is required if phone is provided');
+          setLoading(false);
+          return;
+        }
         const pPhoneError = validation.validatePhone(partnerPhone);
         if (pPhoneError) {
-          newErrors.partnerPhone = pPhoneError;
-          setErrors(newErrors);
+          Alert.alert('Validation Error', `Partner Phone: ${pPhoneError}`);
           setLoading(false);
           return;
         }
       }
 
-      if (parentPhone) {
+      if (parentName || parentPhone) {
+        if (!parentName) {
+          Alert.alert('Validation Error', 'Parent name is required if phone is provided');
+          setLoading(false);
+          return;
+        }
         const pPhoneError = validation.validatePhone(parentPhone);
         if (pPhoneError) {
-          newErrors.parentPhone = pPhoneError;
-          setErrors(newErrors);
+          Alert.alert('Validation Error', `Parent Phone: ${pPhoneError}`);
           setLoading(false);
           return;
         }
@@ -392,6 +404,7 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholder="Enter your name"
                 placeholderTextColor="#B0BEC5"
                 value={name}
+                maxLength={32}
                 onChangeText={(val) => {
                   setName(val);
                   if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
@@ -530,10 +543,11 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
               <Text style={styles.label}>PHONE NUMBER</Text>
               <TextInput
                 style={styles.input}
-                placeholder="+91 00000 00000"
+                placeholder="e.g. 9876543210"
                 placeholderTextColor="#B0BEC5"
                 keyboardType="phone-pad"
                 value={phoneNumber}
+                maxLength={15}
                 onChangeText={(val) => {
                   setPhoneNumber(val);
                   if (errors.phoneNumber) setErrors(prev => ({ ...prev, phoneNumber: '' }));
@@ -605,6 +619,7 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholder="Partner's Name"
                 placeholderTextColor="#B0BEC5"
                 value={partnerName}
+                maxLength={32}
                 onChangeText={setPartnerName}
               />
             </View>
@@ -612,10 +627,11 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
               <Text style={styles.label}>WHATSAPP NUMBER (with country code)</Text>
               <TextInput
                 style={styles.input}
-                placeholder="+91 98765 43210"
+                placeholder="e.g. 9876543210"
                 placeholderTextColor="#B0BEC5"
                 keyboardType="phone-pad"
                 value={partnerPhone}
+                maxLength={15}
                 onChangeText={(val) => {
                   setPartnerPhone(val);
                   if (errors.partnerPhone) setErrors(prev => ({ ...prev, partnerPhone: '' }));
@@ -635,6 +651,7 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholder="Parent's Name"
                 placeholderTextColor="#B0BEC5"
                 value={parentName}
+                maxLength={32}
                 onChangeText={setParentName}
               />
             </View>
@@ -642,10 +659,11 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
               <Text style={styles.label}>PHONE NUMBER (with country code)</Text>
               <TextInput
                 style={styles.input}
-                placeholder="+91 98765 43210"
+                placeholder="e.g. 9876543210"
                 placeholderTextColor="#B0BEC5"
                 keyboardType="phone-pad"
                 value={parentPhone}
+                maxLength={15}
                 onChangeText={(val) => {
                   setParentPhone(val);
                   if (errors.parentPhone) setErrors(prev => ({ ...prev, parentPhone: '' }));

@@ -107,9 +107,37 @@ const AnalysisScreen = ({ navigation }: any) => {
       const avgCycleLen = userCycleLength || analysisData?.avgCycleLength || 28;
       const avgPeriodLn = userPeriodLength || analysisData?.avgPeriodLength || 5;
 
-      const anchorStr = await AsyncStorage.getItem(STORAGE_KEYS.STATIC_ANCHOR_DATE);
-      const anchorDate = anchorStr ? new Date(anchorStr) : new Date();
-      anchorDate.setHours(0, 0, 0, 0);
+      // 1. Get history from backend
+      const historyRes = await api.getCycleHistory(userId || undefined);
+      // 2. Get local static cycles
+      const staticRaw = await AsyncStorage.getItem(STORAGE_KEYS.STATIC_CYCLES);
+      const staticCycles = staticRaw ? JSON.parse(staticRaw) : [];
+
+      let latestStart: Date | null = null;
+
+      // Check backend history
+      if (historyRes && historyRes.length > 0) {
+        const sortedHistory = [...historyRes].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+        latestStart = new Date(sortedHistory[0].startDate);
+      }
+
+      // Check static cycles and find if any is more recent
+      if (staticCycles && staticCycles.length > 0) {
+        const sortedStatic = [...staticCycles].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+        const mostRecentStatic = new Date(sortedStatic[0].startDate);
+        if (!latestStart || mostRecentStatic > latestStart) {
+          latestStart = mostRecentStatic;
+        }
+      }
+
+      // 3. Fallback to STATIC_ANCHOR_DATE if no logs exist
+      if (!latestStart) {
+        const anchorStr = await AsyncStorage.getItem(STORAGE_KEYS.STATIC_ANCHOR_DATE);
+        latestStart = anchorStr ? new Date(anchorStr) : new Date();
+      }
+
+      latestStart.setHours(0, 0, 0, 0);
+      const anchorDate = latestStart;
 
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -535,8 +563,8 @@ const AnalysisScreen = ({ navigation }: any) => {
       />
       <View style={styles.predictionRow}>
         <View style={styles.predictionBox}>
-          <Text style={styles.predictionVal}>{dayInCycle}</Text>
-          <Text style={styles.predictionLabel}>{t('analysis.current_day', 'Current Day')}</Text>
+          <Text style={styles.predictionVal}>{dayInCycle} / {analysis?.avgCycleLength || 28}</Text>
+          <Text style={styles.predictionLabel}>{t('analysis.current_day', 'Day of Cycle')}</Text>
         </View>
         <View style={styles.predictionDivider} />
         <View style={styles.predictionBox}>

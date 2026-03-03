@@ -218,7 +218,7 @@ const HomeScreen = ({ navigation }: any) => {
       }
 
       // ──────────────────────────────────────────────
-      // Dashboard Static Math Calculation
+      // Dashboard Dynamic Math Calculation
       // ──────────────────────────────────────────────
       const profileInfo = await api.getProfile(userId || undefined);
       const avgCycleLen = profileInfo?.cycleLength || analysis?.avgCycleLength || 28;
@@ -227,11 +227,37 @@ const HomeScreen = ({ navigation }: any) => {
       setCycleLength(avgCycleLen);
       setPeriodLength(avgPeriodLn);
 
-      // Fetch Static Anchor Date from Storage
-      const anchorStr = await AsyncStorage.getItem(STORAGE_KEYS.STATIC_ANCHOR_DATE);
-      const anchorDate = anchorStr ? new Date(anchorStr) : new Date();
-      anchorDate.setHours(0, 0, 0, 0);
-      setLastPeriodStart(anchorDate);
+      // 1. Get history from backend
+      const history = await api.getCycleHistory(userId || undefined);
+      // 2. Get local static cycles
+      const staticRaw = await AsyncStorage.getItem(STORAGE_KEYS.STATIC_CYCLES);
+      const staticCycles = staticRaw ? JSON.parse(staticRaw) : [];
+
+      let latestStart: Date | null = null;
+
+      // Check backend history
+      if (history && history.length > 0) {
+        const sortedHistory = [...history].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+        latestStart = new Date(sortedHistory[0].startDate);
+      }
+
+      // Check static cycles and find if any is more recent
+      if (staticCycles && staticCycles.length > 0) {
+        const sortedStatic = [...staticCycles].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+        const mostRecentStatic = new Date(sortedStatic[0].startDate);
+        if (!latestStart || mostRecentStatic > latestStart) {
+          latestStart = mostRecentStatic;
+        }
+      }
+
+      // 3. Fallback to STATIC_ANCHOR_DATE if no logs exist
+      if (!latestStart) {
+        const anchorStr = await AsyncStorage.getItem(STORAGE_KEYS.STATIC_ANCHOR_DATE);
+        latestStart = anchorStr ? new Date(anchorStr) : new Date();
+      }
+
+      latestStart.setHours(0, 0, 0, 0);
+      setLastPeriodStart(latestStart);
 
       // Load fertility info
       try {
@@ -372,7 +398,7 @@ const HomeScreen = ({ navigation }: any) => {
           <View style={styles.countdownCard}>
             <View style={styles.countdownCardHeader}>
               {stateType !== 'NO_DATA' ? (
-                <Text style={styles.countdownCardTitle}>DAY {stateType === 'IN_PERIOD' ? currentPeriodDay : cycleDay}</Text>
+                <Text style={styles.countdownCardTitle}>DAY {stateType === 'IN_PERIOD' ? currentPeriodDay : cycleDay} OF {cycleLength}</Text>
               ) : (
                 <Text style={styles.countdownCardTitle}>WELCOME</Text>
               )}
@@ -489,7 +515,7 @@ const HomeScreen = ({ navigation }: any) => {
               </View>
 
               {/* Ad-Hoc Redirect to Moods Logging */}
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 style={[styles.healthLogShortcut, { backgroundColor: '#F6E1EC', marginBottom: ms(20) }]}
                 onPress={() => navigation.navigate('Moods')}
                 activeOpacity={0.8}
@@ -503,7 +529,7 @@ const HomeScreen = ({ navigation }: any) => {
                     <Text style={[styles.healthLogArrow, { color: '#9B4D7D' }]}>→</Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </>
           )}
 

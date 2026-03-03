@@ -76,8 +76,8 @@ export const ArcView: React.FC<ArcViewProps> = ({
         textColor = '#B33D62'; // Deep Pink
 
         line1 = `You are on Day`;
-        line2 = `${currentPeriodDay || 1} of period`;
-        line3 = `${(periodLength || 1) - (currentPeriodDay || 1)} days remaining`;
+        line2 = `${currentPeriodDay || 1} of cycle`;
+        line3 = `${(cycleLength || 28) - (currentPeriodDay || 1)} days remaining`;
         phaseText = "MENSTRUAL PHASE";
     } else if (stateType === 'CYCLE_RUNNING') {
         strokeColor = progressPercent > 75 ? '#5D4481' : progressPercent > 25 ? '#7B5EA7' : '#9B7FCF';
@@ -143,7 +143,7 @@ export const ArcView: React.FC<ArcViewProps> = ({
                         <Text style={[styles.smallLabel, { color: textColor, opacity: 0.8 }]}>{line1}</Text>
                         <View style={styles.hugeRowContainer}>
                             <Text style={[styles.hugeText, { color: textColor }]}>{currentPeriodDay || 1}</Text>
-                            <Text style={[styles.hugeSub, { color: textColor }]}> of period</Text>
+                            <Text style={[styles.hugeSub, { color: textColor }]}> of cycle</Text>
                         </View>
                         <Text style={[styles.smallSub, { color: textColor, opacity: 0.8 }]}>{line3}</Text>
                         <View style={[styles.phaseBadge, { borderColor: textColor }]}>

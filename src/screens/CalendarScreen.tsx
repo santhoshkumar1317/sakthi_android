@@ -835,6 +835,10 @@ const CalendarScreen = ({ navigation }: any) => {
 
       // Save the heavy-day pattern
       await saveHeavyPattern(logStartDate, dayIntensities);
+      
+      // Update STATIC_ANCHOR_DATE so other screens (Home/Analysis) sync immediately
+      await AsyncStorage.setItem(STORAGE_KEYS.STATIC_ANCHOR_DATE, logStartDate);
+      
       // Reload patterns so next open pre-fills correctly
       await loadHeavyPatterns();
 
@@ -1120,7 +1124,7 @@ const CalendarScreen = ({ navigation }: any) => {
                 <>
                   <View style={styles.detailBadgeRow}>
                     <View style={[styles.detailBadge, { backgroundColor: intensityColor }]}>
-                      <Text style={styles.detailBadgeText}>Day {dayIdx + 1}</Text>
+                      <Text style={styles.detailBadgeText}>Day {dayIdx + 1} of {avgCycleLen}</Text>
                     </View>
                     <View style={[styles.detailBadge, { backgroundColor: intensityColor }]}>
                       <Text style={styles.detailBadgeText}>{currentIntensity} Flow</Text>
@@ -1133,7 +1137,7 @@ const CalendarScreen = ({ navigation }: any) => {
                     {t('calendar.period_started_on', 'Period started:')} {formatDate(toDateStr(new Date(selectedCycle.startDate)))}
                   </Text>
                   <Text style={[styles.detailInfoText, { color: '#888', fontSize: ms(12) }]}>
-                    {t('calendar.today_is_day', 'Today is Day {{day}} of your period.', { day: dayIdx + 1 })}
+                    {t('calendar.today_is_day', 'Today is Day {{day}} of {{total}} of your cycle.', { day: dayIdx + 1, total: avgCycleLen })}
                   </Text>
                   {/* Inline intensity quick-picker */}
                   <View style={styles.quickPickerWrap}>
@@ -1403,7 +1407,7 @@ const CalendarScreen = ({ navigation }: any) => {
                     {staticSelectedDayType === 'bleed' && (
                       <>
                         <View style={[styles.detailBadge, { backgroundColor: INTENSITY_COLORS[currentFlow] || THEME_PURPLE }]}>
-                          <Text style={styles.detailBadgeText}>Day {dayIdx + 1}</Text>
+                          <Text style={styles.detailBadgeText}>Day {dayIdx + 1} of {avgCycleLen}</Text>
                         </View>
                         <View style={[styles.detailBadge, { backgroundColor: INTENSITY_COLORS[currentFlow] || THEME_PURPLE }]}>
                           <Text style={styles.detailBadgeText}>{currentFlow} Flow</Text>
@@ -1718,6 +1722,8 @@ const CalendarScreen = ({ navigation }: any) => {
                               style: 'destructive',
                               onPress: () => {
                                 addStaticCycle(staticLogStartDate, flow);
+                                // Update STATIC_ANCHOR_DATE for sync
+                                AsyncStorage.setItem(STORAGE_KEYS.STATIC_ANCHOR_DATE, staticLogStartDate);
                                 setShowStaticLogModal(false);
                               },
                             },
@@ -1725,6 +1731,8 @@ const CalendarScreen = ({ navigation }: any) => {
                         );
                       } else {
                         addStaticCycle(staticLogStartDate, flow);
+                        // Update STATIC_ANCHOR_DATE for sync
+                        AsyncStorage.setItem(STORAGE_KEYS.STATIC_ANCHOR_DATE, staticLogStartDate);
                         setShowStaticLogModal(false);
                       }
                     }

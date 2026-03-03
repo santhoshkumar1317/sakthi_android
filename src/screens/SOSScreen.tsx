@@ -5,8 +5,8 @@ import {
   TextInput, Dimensions, PixelRatio,
 } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
+import * as validation from '../utils/validation';
 import { api, storage } from '../utils/api';
 import Svg, { Path } from 'react-native-svg';
 
@@ -97,17 +97,15 @@ const SOSScreen = () => {
 
   // ── Form Validation ──
   const validateName = (name: string) => {
-    if (!name.trim()) { setNameError('Name is required'); return false; }
-    if (name.trim().length < 2) { setNameError('Min 2 characters'); return false; }
+    const error = validation.validateName(name);
+    if (error) { setNameError(error); return false; }
     setNameError('');
     return true;
   };
 
   const validatePhone = (phone: string) => {
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
-    if (!cleaned) { setPhoneError('Phone number is required'); return false; }
-    const phoneRegex = /^(\+\d{1,4})?\d{10,15}$/;
-    if (!phoneRegex.test(cleaned)) { setPhoneError('Enter with country code (e.g., +91 98765 43210)'); return false; }
+    const error = validation.validatePhone(phone);
+    if (error) { setPhoneError(error); return false; }
     setPhoneError('');
     return true;
   };
@@ -115,7 +113,10 @@ const SOSScreen = () => {
   const handleSaveContact = async () => {
     const isNameValid = validateName(formName);
     const isPhoneValid = validatePhone(formPhone);
-    if (!isNameValid || !isPhoneValid) return;
+    if (!isNameValid || !isPhoneValid) {
+      Alert.alert('Validation Error', !isNameValid ? nameError : phoneError);
+      return;
+    }
 
     try {
       setSavingContact(true);
@@ -155,6 +156,10 @@ const SOSScreen = () => {
     }
   };
 
+  // ... (Rest of the file remains same, I will use replace_file_content for the rest if needed or just write complete file)
+  // I will write the complete file to be safe.
+  // ... (continuing from previous snippet)
+
   // ── SOS Handler ──
   const handleSOS = async () => {
     if (sending) return;
@@ -182,7 +187,7 @@ const SOSScreen = () => {
 
       // Pick the primary contact (Partner first, then any)
       const primaryContact = emergencyContacts.find((c: any) => c.relation === 'Partner') || emergencyContacts[0];
-      const cleanNumber = primaryContact.phoneNumber.replace(/[\s\-\(\)]/g, '');
+      const cleanNumber = primaryContact.phoneNumber.replace(/[^\d]/g, '');
 
       let message = `🚨 *EMERGENCY SOS* 🚨\n\nI need help right now!\n\n👤 From: ${userProfile?.name || 'Sakthi User'}`;
       if (latitude && longitude) {
@@ -213,7 +218,7 @@ const SOSScreen = () => {
   };
 
   const callContact = (phone: string) => {
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    const cleaned = phone.replace(/[^\d]/g, '');
     Linking.openURL(`tel:${cleaned}`).catch(() => Alert.alert('Error', 'Unable to open dialer'));
   };
 
@@ -293,7 +298,7 @@ const SOSScreen = () => {
               <View style={styles.guideBox}>
                 <View style={styles.guideStep}>
                   <View style={styles.guideStepNum}><Text style={styles.guideStepNumText}>1</Text></View>
-                  <Text style={styles.guideStepText}>Add your partner and parent/guardian numbers below with country code (e.g., +91...)</Text>
+                  <Text style={styles.guideStepText}>Add your partner and parent/guardian numbers below with exactly 10 digits</Text>
                 </View>
                 <View style={styles.guideStep}>
                   <View style={styles.guideStepNum}><Text style={styles.guideStepNumText}>2</Text></View>
@@ -428,23 +433,25 @@ const SOSScreen = () => {
                   placeholder="e.g., Ravi Kumar"
                   placeholderTextColor="#aaa"
                   value={formName}
+                  maxLength={32}
                   onChangeText={(t) => { setFormName(t); if (nameError) validateName(t); }}
                   onBlur={() => validateName(formName)}
                 />
                 {nameError ? <Text style={styles.errorText}>{nameError}</Text> : null}
 
-                <Text style={[styles.formLabel, { marginTop: ms(14) }]}>Phone Number (with country code)</Text>
+                <Text style={[styles.formLabel, { marginTop: ms(14) }]}>Phone Number (10-15 digits)</Text>
                 <TextInput
                   style={[styles.formInput, phoneError ? styles.inputError : null]}
-                  placeholder="+91 98765 43210"
+                  placeholder="e.g. 9876543210"
                   placeholderTextColor="#aaa"
                   value={formPhone}
                   onChangeText={(t) => { setFormPhone(t); if (phoneError) validatePhone(t); }}
                   onBlur={() => validatePhone(formPhone)}
                   keyboardType="phone-pad"
+                  maxLength={15}
                 />
                 {phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
-                <Text style={styles.formHint}>Must start with + and country code (e.g., +91 for India)</Text>
+                <Text style={styles.formHint}>Please enter 10 to 15 digits</Text>
 
                 <Text style={[styles.formLabel, { marginTop: ms(14) }]}>Relation</Text>
                 <View style={styles.relationRow}>

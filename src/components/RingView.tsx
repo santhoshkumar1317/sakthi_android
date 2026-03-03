@@ -92,7 +92,7 @@ export const RingView: React.FC<RingViewProps> = ({
                 </Svg>
                 <View style={[styles.centerTextContainer, { justifyContent: 'center' }]}>
                     <Text style={[styles.hugeText, { color: textColor }]}>Day {currentPeriodDay}</Text>
-                    <Text style={[styles.smallSub, { color: textColor, opacity: 0.8 }]}>of {periodLength}</Text>
+                    <Text style={[styles.smallSub, { color: textColor, opacity: 0.8 }]}>of {cycleLength}</Text>
                     <View style={[styles.phaseBadge, { borderColor: textColor }]}>
                         <Text style={[styles.phaseBadgeText, { color: textColor }]}>PERIOD</Text>
                     </View>

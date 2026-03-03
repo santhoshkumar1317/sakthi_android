@@ -262,7 +262,7 @@ const ProfileScreen = ({ navigation }: any) => {
     );
   };
 
-  const validateEditProfile = () => {
+  const validateEditProfile = (showAlert = false) => {
     const newErrors: Record<string, string> = {};
     let isValid = true;
 
@@ -322,11 +322,15 @@ const ProfileScreen = ({ navigation }: any) => {
     }
 
     setErrors(newErrors);
+    if (!isValid && showAlert) {
+      const firstError = Object.values(newErrors)[0];
+      Alert.alert('Validation Error', firstError);
+    }
     return isValid;
   };
 
   const saveProfile = async () => {
-    if (!validateEditProfile()) return;
+    if (!validateEditProfile(true)) return;
     try {
       setLoading(true);
       const uId = await storage.getUserId();
@@ -674,6 +678,7 @@ const ProfileScreen = ({ navigation }: any) => {
                 <TextInput
                   style={styles.modalInput}
                   value={tempProfile.name}
+                  maxLength={32}
                   onChangeText={(val) => {
                     setTempProfile({ ...tempProfile, name: val });
                     if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
@@ -754,11 +759,13 @@ const ProfileScreen = ({ navigation }: any) => {
                 <TextInput
                   style={styles.modalInput}
                   value={tempProfile.phone}
+                  maxLength={15}
                   onChangeText={(val) => {
                     setTempProfile({ ...tempProfile, phone: val });
                     if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
                   }}
                   keyboardType="phone-pad"
+                  placeholder="e.g. 9876543210"
                 />
                 {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
               </View>
