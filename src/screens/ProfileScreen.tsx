@@ -12,6 +12,7 @@ import Svg, { Path, Circle, Line } from 'react-native-svg';
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImageResizer from 'react-native-image-resizer';
 import { RefreshControl } from 'react-native';
+import * as validation from '../utils/validation';
 
 const ProfileScreen = ({ navigation }: any) => {
   const { t } = useTranslation();
@@ -37,6 +38,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const [isLangModalVisible, setIsLangModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [fetchingLocation, setFetchingLocation] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Supported languages list
   const SUPPORTED_LANGUAGES = [
@@ -166,6 +168,7 @@ const ProfileScreen = ({ navigation }: any) => {
       cycleLength: profileData?.cycleLength?.toString() || '',
       periodLength: profileData?.periodLength?.toString() || ''
     });
+    setErrors({});
     setIsEditModalVisible(true);
   };
 
@@ -259,7 +262,71 @@ const ProfileScreen = ({ navigation }: any) => {
     );
   };
 
+  const validateEditProfile = () => {
+    const newErrors: Record<string, string> = {};
+    let isValid = true;
+
+    const nError = validation.validateName(tempProfile.name);
+    if (nError) {
+      newErrors.name = nError;
+      isValid = false;
+    }
+
+    const pError = validation.validatePhone(tempProfile.phone);
+    if (pError) {
+      newErrors.phone = pError;
+      isValid = false;
+    }
+
+    if (!tempProfile.location || !tempProfile.location.trim()) {
+      newErrors.location = 'Location is required';
+      isValid = false;
+    }
+
+    const wError = validation.validateWeight(tempProfile.weight);
+    if (wError) {
+      newErrors.weight = wError;
+      isValid = false;
+    }
+
+    const hError = validation.validateHeight(tempProfile.height);
+    if (hError) {
+      newErrors.height = hError;
+      isValid = false;
+    }
+
+    const clError = validation.validateCycleLength(tempProfile.cycleLength);
+    if (clError) {
+      newErrors.cycleLength = clError;
+      isValid = false;
+    }
+
+    const plError = validation.validatePeriodLength(tempProfile.periodLength);
+    if (plError) {
+      newErrors.periodLength = plError;
+      isValid = false;
+    }
+
+    // Basic DOB format check since it's a single string here
+    const dobRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dobRegex.test(tempProfile.dob)) {
+      newErrors.dob = 'Use YYYY-MM-DD format';
+      isValid = false;
+    } else {
+      const parts = tempProfile.dob.split('-');
+      const dError = validation.validateDOB(parts[0], parts[1], parts[2]);
+      if (dError) {
+        newErrors.dob = dError;
+        isValid = false;
+      }
+    }
+
+    setErrors(newErrors);
+    return isValid;
+  };
+
   const saveProfile = async () => {
+    if (!validateEditProfile()) return;
     try {
       setLoading(true);
       const uId = await storage.getUserId();
@@ -282,14 +349,45 @@ const ProfileScreen = ({ navigation }: any) => {
         ]);
         setIsEditModalVisible(false);
       }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to update profile');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to update profile');
     } finally {
       setLoading(false);
     }
   };
 
+  const validateInlineInsight = (field: string, value: string) => {
+    let error = null;
+    switch (field) {
+      case 'weight':
+        error = validation.validateWeight(value);
+        break;
+      case 'height':
+        error = validation.validateHeight(value);
+        break;
+      case 'cycleLength':
+        error = validation.validateCycleLength(value);
+        break;
+      case 'periodLength':
+        error = validation.validatePeriodLength(value);
+        break;
+    }
+    
+    if (error) {
+       Alert.alert('Invalid Value', error);
+       return false;
+    }
+    return true;
+  };
+
   const saveInlineAPI = async (partialData: any) => {
+    const key = Object.keys(partialData)[0];
+    const val = partialData[key].toString();
+    if (!validateInlineInsight(key, val)) {
+      // Refresh to revert UI to original DB state if invalid
+      loadProfile();
+      return;
+    }
     try {
       const uId = await storage.getUserId();
       if (uId) {
@@ -375,6 +473,7 @@ const ProfileScreen = ({ navigation }: any) => {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#7B5EA7']} />
         }
+        contentContainerStyle={{ paddingBottom: 100 }}
       >
         <View style={styles.header}>
           <View style={styles.profileRow}>
@@ -575,9 +674,13 @@ const ProfileScreen = ({ navigation }: any) => {
                 <TextInput
                   style={styles.modalInput}
                   value={tempProfile.name}
-                  onChangeText={(val) => setTempProfile({ ...tempProfile, name: val })}
+                  onChangeText={(val) => {
+                    setTempProfile({ ...tempProfile, name: val });
+                    if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
+                  }}
                   placeholder="Enter your name"
                 />
+                {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
               </View>
 
               <View style={styles.modalInputRow}>
@@ -586,18 +689,26 @@ const ProfileScreen = ({ navigation }: any) => {
                   <TextInput
                     style={styles.modalInput}
                     value={tempProfile.weight}
-                    onChangeText={(val) => setTempProfile({ ...tempProfile, weight: val })}
+                    onChangeText={(val) => {
+                      setTempProfile({ ...tempProfile, weight: val });
+                      if (errors.weight) setErrors(prev => ({ ...prev, weight: '' }));
+                    }}
                     keyboardType="numeric"
                   />
+                  {errors.weight && <Text style={styles.errorText}>{errors.weight}</Text>}
                 </View>
                 <View style={[styles.modalInputGroup, { flex: 1 }]}>
                   <Text style={styles.modalLabel}>Height (cm)</Text>
                   <TextInput
                     style={styles.modalInput}
                     value={tempProfile.height}
-                    onChangeText={(val) => setTempProfile({ ...tempProfile, height: val })}
+                    onChangeText={(val) => {
+                      setTempProfile({ ...tempProfile, height: val });
+                      if (errors.height) setErrors(prev => ({ ...prev, height: '' }));
+                    }}
                     keyboardType="numeric"
                   />
+                  {errors.height && <Text style={styles.errorText}>{errors.height}</Text>}
                 </View>
               </View>
 
@@ -606,9 +717,13 @@ const ProfileScreen = ({ navigation }: any) => {
                 <TextInput
                   style={styles.modalInput}
                   value={tempProfile.dob}
-                  onChangeText={(val) => setTempProfile({ ...tempProfile, dob: val })}
+                  onChangeText={(val) => {
+                    setTempProfile({ ...tempProfile, dob: val });
+                    if (errors.dob) setErrors(prev => ({ ...prev, dob: '' }));
+                  }}
                   placeholder="YYYY-MM-DD"
                 />
+                {errors.dob && <Text style={styles.errorText}>{errors.dob}</Text>}
               </View>
 
               <View style={styles.modalInputRow}>
@@ -639,9 +754,13 @@ const ProfileScreen = ({ navigation }: any) => {
                 <TextInput
                   style={styles.modalInput}
                   value={tempProfile.phone}
-                  onChangeText={(val) => setTempProfile({ ...tempProfile, phone: val })}
+                  onChangeText={(val) => {
+                    setTempProfile({ ...tempProfile, phone: val });
+                    if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
+                  }}
                   keyboardType="phone-pad"
                 />
+                {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
               </View>
 
               <View style={styles.modalInputGroup}>
@@ -660,9 +779,13 @@ const ProfileScreen = ({ navigation }: any) => {
                 <TextInput
                   style={styles.modalInput}
                   value={tempProfile.location}
-                  onChangeText={(val) => setTempProfile({ ...tempProfile, location: val })}
+                  onChangeText={(val) => {
+                    setTempProfile({ ...tempProfile, location: val });
+                    if (errors.location) setErrors(prev => ({ ...prev, location: '' }));
+                  }}
                   placeholder="City, Country"
                 />
+                {errors.location && <Text style={styles.errorText}>{errors.location}</Text>}
               </View>
 
               <TouchableOpacity style={styles.saveBtn} onPress={saveProfile}>
@@ -790,6 +913,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: 0.5,
+  },
+  errorText: {
+    color: '#FF3B66',
+    fontSize: 10,
+    fontWeight: '700',
+    marginTop: 4,
+    marginLeft: 4,
   },
   profileImageContainer: {
     marginBottom: 15,

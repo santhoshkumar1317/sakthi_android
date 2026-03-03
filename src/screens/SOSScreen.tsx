@@ -666,9 +666,9 @@ const styles = StyleSheet.create({
   saveFormBtnText: { fontSize: ms(14), fontWeight: '900', color: '#FFF', letterSpacing: 1 },
 
   // SOS Button
-  sosContainer: { alignItems: 'center', marginBottom: ms(40), height: ms(280), justifyContent: 'center' },
+  sosContainer: { width: '100%', alignItems: 'center', marginBottom: ms(40), height: ms(280), justifyContent: 'center' },
   radarContainer: {
-    position: 'absolute', width: ms(250), height: ms(250),
+    position: 'absolute', width: '100%', height: ms(250),
     justifyContent: 'center', alignItems: 'center',
   },
   radarCircle: {

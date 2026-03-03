@@ -18,6 +18,7 @@ import { AnimatedHeartIcon, AnimatedSparkle } from '../components/MenstruationIc
 import auth from '@react-native-firebase/auth';
 import { api, storage } from '../utils/api';
 import { useTranslation } from 'react-i18next';
+import * as validation from '../utils/validation';
 
 interface ProfileSetupScreenProps {
   navigation: any;
@@ -39,6 +40,7 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
   const [loading, setLoading] = useState(false);
   const [fetchingLocation, setFetchingLocation] = useState(false);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   // SOS Contacts
   const [partnerName, setPartnerName] = useState('');
@@ -172,55 +174,58 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
   const totalSteps = 5;
 
   const validateStep = (currentStep: number) => {
+    const newErrors: Record<string, string> = {};
+    let isValid = true;
+
     switch (currentStep) {
       case 1:
-        if (!name.trim()) {
-          Alert.alert('Required', 'Please enter your name.');
-          return false;
+        const nameError = validation.validateName(name);
+        const dobError = validation.validateDOB(dobYear, dobMonth, dobDay);
+        
+        if (nameError) {
+          newErrors.name = nameError;
+          isValid = false;
         }
-        const age = calculateAge(dobYear, dobMonth, dobDay);
-        if (age === null) {
-          Alert.alert('Invalid DOB', 'Please enter a valid date of birth.');
-          return false;
+        if (dobError) {
+          newErrors.dob = dobError;
+          isValid = false;
         }
-        if (age < 12 || age > 90) {
-          Alert.alert('Check DOB', 'Please enter a realistic age (12-90).');
-          return false;
-        }
-        return true;
+        break;
       case 2:
-        const h = parseFloat(height);
-        const w = parseFloat(weight);
-        if (isNaN(h) || h < 50 || h > 250) {
-          Alert.alert('Invalid Height', 'Please enter height between 50 and 250 cm.');
-          return false;
+        const hError = validation.validateHeight(height);
+        const wError = validation.validateWeight(weight);
+        
+        if (hError) {
+          newErrors.height = hError;
+          isValid = false;
         }
-        if (isNaN(w) || w < 20 || w > 300) {
-          Alert.alert('Invalid Weight', 'Please enter weight between 20 and 300 kg.');
-          return false;
+        if (wError) {
+          newErrors.weight = wError;
+          isValid = false;
         }
-        return true;
+        break;
       case 3:
-        const phoneRegex = /^[0-9]{10}$/;
-        if (!phoneRegex.test(phoneNumber.replace(/[\s\-\(\)\+]/g, '').slice(-10))) {
-          Alert.alert('Invalid Phone', 'Please enter a valid 10-digit mobile number.');
-          return false;
+        const pError = validation.validatePhone(phoneNumber);
+        if (pError) {
+          newErrors.phoneNumber = pError;
+          isValid = false;
         }
         if (!location.trim()) {
-          Alert.alert('Required', 'Please enter your location.');
-          return false;
+          newErrors.location = 'Location is required';
+          isValid = false;
         }
-        return true;
+        break;
       case 4:
-        const cl = parseInt(cycleLength, 10);
-        if (isNaN(cl) || cl < 21 || cl > 45) {
-          Alert.alert('Invalid Cycle', 'Cycle length typically ranges from 21 to 45 days.');
-          return false;
+        const clError = validation.validateCycleLength(cycleLength);
+        if (clError) {
+          newErrors.cycleLength = clError;
+          isValid = false;
         }
-        return true;
-      default:
-        return true;
+        break;
     }
+
+    setErrors(newErrors);
+    return isValid;
   };
 
   const navigateStep = (newStep: number) => {
@@ -253,19 +258,22 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
         return;
       }
 
+      const newErrors: Record<string, string> = {};
       if (partnerPhone) {
-        const phoneRegex = /^[0-9]{10}$/;
-        if (!phoneRegex.test(partnerPhone.replace(/[\s\-\(\)\+]/g, '').slice(-10))) {
-          Alert.alert('Invalid Partner Phone', 'Please enter a valid 10-digit mobile number for your partner.');
+        const pPhoneError = validation.validatePhone(partnerPhone);
+        if (pPhoneError) {
+          newErrors.partnerPhone = pPhoneError;
+          setErrors(newErrors);
           setLoading(false);
           return;
         }
       }
 
       if (parentPhone) {
-        const phoneRegex = /^[0-9]{10}$/;
-        if (!phoneRegex.test(parentPhone.replace(/[\s\-\(\)\+]/g, '').slice(-10))) {
-          Alert.alert('Invalid Parent Phone', 'Please enter a valid 10-digit mobile number for your parent.');
+        const pPhoneError = validation.validatePhone(parentPhone);
+        if (pPhoneError) {
+          newErrors.parentPhone = pPhoneError;
+          setErrors(newErrors);
           setLoading(false);
           return;
         }
@@ -384,8 +392,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholder="Enter your name"
                 placeholderTextColor="#B0BEC5"
                 value={name}
-                onChangeText={setName}
+                onChangeText={(val) => {
+                  setName(val);
+                  if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
+                }}
               />
+              {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
             </View>
 
             <View style={styles.dobContainer}>
@@ -475,8 +487,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholderTextColor="#B0BEC5"
                 keyboardType="decimal-pad"
                 value={height}
-                onChangeText={setHeight}
+                onChangeText={(val) => {
+                  setHeight(val);
+                  if (errors.height) setErrors(prev => ({ ...prev, height: '' }));
+                }}
               />
+              {errors.height && <Text style={styles.errorText}>{errors.height}</Text>}
             </View>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>{t('profile.weight_label')}</Text>
@@ -486,8 +502,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholderTextColor="#B0BEC5"
                 keyboardType="decimal-pad"
                 value={weight}
-                onChangeText={setWeight}
+                onChangeText={(val) => {
+                  setWeight(val);
+                  if (errors.weight) setErrors(prev => ({ ...prev, weight: '' }));
+                }}
               />
+              {errors.weight && <Text style={styles.errorText}>{errors.weight}</Text>}
             </View>
           </Animated.View>
         );
@@ -514,8 +534,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholderTextColor="#B0BEC5"
                 keyboardType="phone-pad"
                 value={phoneNumber}
-                onChangeText={setPhoneNumber}
+                onChangeText={(val) => {
+                  setPhoneNumber(val);
+                  if (errors.phoneNumber) setErrors(prev => ({ ...prev, phoneNumber: '' }));
+                }}
               />
+              {errors.phoneNumber && <Text style={styles.errorText}>{errors.phoneNumber}</Text>}
             </View>
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
@@ -533,8 +557,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholder="City, Country"
                 placeholderTextColor="#B0BEC5"
                 value={location}
-                onChangeText={setLocation}
+                onChangeText={(val) => {
+                  setLocation(val);
+                  if (errors.location) setErrors(prev => ({ ...prev, location: '' }));
+                }}
               />
+              {errors.location && <Text style={styles.errorText}>{errors.location}</Text>}
             </View>
           </Animated.View>
         );
@@ -551,8 +579,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholderTextColor="#B0BEC5"
                 keyboardType="number-pad"
                 value={cycleLength}
-                onChangeText={setCycleLength}
+                onChangeText={(val) => {
+                  setCycleLength(val);
+                  if (errors.cycleLength) setErrors(prev => ({ ...prev, cycleLength: '' }));
+                }}
               />
+              {errors.cycleLength && <Text style={styles.errorText}>{errors.cycleLength}</Text>}
             </View>
           </Animated.View>
         );
@@ -584,8 +616,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholderTextColor="#B0BEC5"
                 keyboardType="phone-pad"
                 value={partnerPhone}
-                onChangeText={setPartnerPhone}
+                onChangeText={(val) => {
+                  setPartnerPhone(val);
+                  if (errors.partnerPhone) setErrors(prev => ({ ...prev, partnerPhone: '' }));
+                }}
               />
+              {errors.partnerPhone && <Text style={styles.errorText}>{errors.partnerPhone}</Text>}
             </View>
 
             <View style={styles.contactDivider}>
@@ -610,8 +646,12 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ navigation }) =
                 placeholderTextColor="#B0BEC5"
                 keyboardType="phone-pad"
                 value={parentPhone}
-                onChangeText={setParentPhone}
+                onChangeText={(val) => {
+                  setParentPhone(val);
+                  if (errors.parentPhone) setErrors(prev => ({ ...prev, parentPhone: '' }));
+                }}
               />
+              {errors.parentPhone && <Text style={styles.errorText}>{errors.parentPhone}</Text>}
             </View>
           </Animated.View>
         );
@@ -754,6 +794,13 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 10,
+  },
+  errorText: {
+    color: '#FF3B66',
+    fontSize: 12,
+    fontWeight: '700',
+    marginTop: 8,
+    marginLeft: 10,
   },
   dobContainer: {
     flexDirection: 'row',

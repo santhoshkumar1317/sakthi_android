@@ -92,7 +92,7 @@ const SimpleLoginScreen = ({ navigation }: any) => {
       <View style={styles.content}>
         <View style={styles.logoContainer}>
           <Image
-            source={require('../assets/Sakthi Logo.png')}
+            source={require('../assets/Sakthi Icon.png')}
             style={styles.logoImage}
             resizeMode="contain"
           />

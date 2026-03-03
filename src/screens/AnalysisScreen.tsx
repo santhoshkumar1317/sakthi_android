@@ -1030,7 +1030,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 24,
-    paddingBottom: 60,
+    paddingBottom: 100,
   },
   insightHeader: {
     marginBottom: 30,

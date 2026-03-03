@@ -128,7 +128,7 @@ const LoginScreen = ({ navigation }: any) => {
 
       <View style={styles.content}>
         <Image
-          source={require('../assets/Sakthi Logo.png')}
+          source={require('../assets/Sakthi Icon.png')}
           style={styles.logoImage}
           resizeMode="contain"
         />

@@ -129,16 +129,28 @@ const HomeScreen = ({ navigation }: any) => {
   // Compute textual phase
   useEffect(() => {
     if (stateType === 'NO_DATA') return;
-    const ovulDay = cycleLength - 14;
-    const fertileStart = ovulDay - 5;
+    
+    // Medical Phase Logic:
+    // 1. Menstrual: Days 1 to periodLength (usually 1-5)
+    // 2. Follicular: After period ends until fertile window starts
+    // 3. Ovulation: Specifically on the average ovulation day (cycleLength - 14)
+    // 4. PMS: Final 7 days of the cycle
+    // 5. Luteal: Rest of the time after ovulation until PMS starts
 
-    if (cycleDay <= periodLength) setPhase('Menstrual');
-    else if (cycleDay >= fertileStart && cycleDay <= ovulDay) {
-      if (cycleDay === ovulDay) setPhase('Ovulation');
-      else setPhase('Follicular');
-    } else if (cycleDay > periodLength && cycleDay < fertileStart) setPhase('Follicular');
-    else if (cycleDay > ovulDay && cycleDay <= cycleLength - 3) setPhase('Luteal');
-    else setPhase('PMS');
+    const ovulationDay = cycleLength - 14;
+    const pmsStart = cycleLength - 6;
+
+    if (cycleDay <= periodLength) {
+      setPhase('Menstrual');
+    } else if (cycleDay === ovulationDay) {
+      setPhase('Ovulation');
+    } else if (cycleDay > ovulationDay && cycleDay < pmsStart) {
+      setPhase('Luteal');
+    } else if (cycleDay >= pmsStart) {
+      setPhase('PMS');
+    } else {
+      setPhase('Follicular');
+    }
   }, [cycleDay, cycleLength, periodLength, stateType]);
 
   useFocusEffect(
@@ -161,6 +173,7 @@ const HomeScreen = ({ navigation }: any) => {
         useNativeDriver: true,
       })
     ]).start();
+
   }, []);
 
   const getGreeting = () => {
@@ -561,7 +574,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: ms(20),
-    paddingBottom: ms(40),
+    paddingBottom: 100,
   },
   loadingContainer: {
     flex: 1,
