@@ -1,0 +1,26 @@
+﻿Alias name: sakthi-alias
+Creation date: 04-Feb-2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=Sakthi, OU=Dev, O=DataEmperor, L=Coimbatore, ST=TamilNadu, C=IN
+Issuer: CN=Sakthi, OU=Dev, O=DataEmperor, L=Coimbatore, ST=TamilNadu, C=IN
+Serial number: c5a8f42a3483b324
+Valid from: Wed Feb 04 12:57:21 IST 2026 until: Sun Jun 22 12:57:21 IST 2053
+Certificate fingerprints:
+	 SHA1: C8:78:B0:4E:FE:27:41:62:84:06:5F:3B:6C:0F:89:18:88:BF:37:3C
+	 SHA256: C7:50:A2:7A:C9:07:03:33:E0:03:5B:A8:D7:1F:17:36:F4:96:63:C0:85:74:2C:6B:3C:C8:B4:67:AB:A5:B2:DE
+Signature algorithm name: SHA256withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 07 38 AC D5 AC E3 8C EB   38 6E 60 E4 71 00 30 64  .8......8n`.q.0d
+0010: 6C 01 A0 47                                        l..G
+]
+]
+

@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "988833221334",
+    "project_id": "sakthi-app-774ba",
+    "storage_bucket": "sakthi-app-774ba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:988833221334:android:6719343e35f2dc898a9777",
+        "android_client_info": {
+          "package_name": "com.sakthi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "988833221334-r74ke52rrk9v6n2094kq6ovu0tqvtcgl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sakthi",
+            "certificate_hash": "c878b04efe27416284065f3b6c0f891888bf373c"
+          }
+        },
+        {
+          "client_id": "988833221334-u007rujm72v2or71snkec8docunen4dl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sakthi",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "988833221334-9c1mlaurnpv834l8lpomhmelnnirdvvo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDV6YAUfqygV5LqKVsrQ0sXo3Wy8bXBG1g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "988833221334-9c1mlaurnpv834l8lpomhmelnnirdvvo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
